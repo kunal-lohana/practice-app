@@ -1,0 +1,60 @@
+stages:
+  - install
+  - lint
+  - test
+  - build
+  - deploy
+
+variables:
+  NODE_VERSION: "18"
+  APP_NAME: "practice-app"
+
+cache:
+  paths:
+    - node_modules/
+
+#install dependencies
+install__job:
+  stage: install
+  image: node:$NODE_VERSION
+  script:
+    - npm run install
+  artifacts:
+    paths:
+      - node_modules/
+
+
+#Building Appplication
+install__build:
+  stage: build
+  image: node:$NODE_VERSION
+  dependencies:
+    - install__job
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+
+#Deploy to Staging...
+install__deploy:
+  stage: deploy
+  image: node:$NODE_VERSION
+  dependencies:
+    - install__build
+  script:
+    - echo "Deploying to staging..."
+    # example: rsync / scp / aws s3 sync
+  only:
+    - develop
+
+#Deploy to Production...
+install__deploy:
+  stage: deploy
+  image: node:$NODE_VERSION
+  dependencies:
+    - install__build
+  script:
+    - echo "Deploying to production..."
+  only:
+    - main
